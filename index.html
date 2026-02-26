@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Процент – Практически задачи</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1208;
+    --paper: #f5efe0;
+    --cream: #ede4cb;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --red: #8b1a1a;
+    --green: #2d5a27;
+    --shadow: rgba(26,18,8,0.18);
+  }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(184,134,11,0.08) 28px),
+      radial-gradient(ellipse at 20% 10%, rgba(212,160,23,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(139,26,26,0.07) 0%, transparent 60%);
+    padding: 0 0 60px;
+  }
+
+  header {
+    text-align: center;
+    padding: 48px 20px 32px;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 240px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 24px auto 0;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: -1px;
+    line-height: 1.1;
+    text-shadow: 2px 3px 0 rgba(139,26,26,0.12);
+  }
+  h1 span {
+    display: block;
+    font-size: 0.48em;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    text-shadow: none;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Name screen */
+  #name-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 40px 0;
+  }
+
+  .card {
+    background: #fff9ee;
+    border: 1.5px solid var(--cream);
+    border-radius: 4px;
+    box-shadow: 4px 6px 0 var(--cream), 0 2px 24px var(--shadow);
+    padding: 36px 40px;
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+  }
+  .card p {
+    font-size: 1.1rem;
+    color: #5a4a2a;
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+
+  label.field-label {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+    text-align: left;
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--cream);
+    border-radius: 3px;
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(184,134,11,0.12);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 40px;
+    background: var(--red);
+    color: #fff9ee;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 3px 4px 0 rgba(139,26,26,0.28);
+    margin-top: 8px;
+  }
+  .btn:hover { background: #6e1414; box-shadow: 5px 6px 0 rgba(139,26,26,0.22); transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px); box-shadow: 1px 2px 0 rgba(139,26,26,0.28); }
+  .btn.gold { background: var(--gold); box-shadow: 3px 4px 0 rgba(184,134,11,0.28); }
+  .btn.gold:hover { background: #9a7009; }
+
+  /* Quiz screen */
+  #quiz-screen { display: none; }
+
+  .progress-bar-wrap {
+    background: var(--cream);
+    border-radius: 20px;
+    height: 8px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--red));
+    border-radius: 20px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .question-counter {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .question-card {
+    background: #fff9ee;
+    border: 1.5px solid var(--cream);
+    border-left: 5px solid var(--red);
+    border-radius: 4px;
+    box-shadow: 4px 6px 0 var(--cream), 0 2px 24px var(--shadow);
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    animation: slideIn 0.35s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(24px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .question-text {
+    font-size: 1.08rem;
+    line-height: 1.85;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  .question-text strong { color: var(--red); }
+
+  .subquestions { display: flex; flex-direction: column; gap: 14px; }
+
+  .subq {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .subq-label {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 28px;
+    font-size: 1rem;
+  }
+  .subq-text {
+    flex: 1;
+    min-width: 160px;
+    font-size: 0.96rem;
+    color: #4a3a1a;
+  }
+  .subq input {
+    width: 130px;
+    flex-shrink: 0;
+  }
+  .unit {
+    font-size: 0.88rem;
+    color: #8a7a5a;
+    white-space: nowrap;
+  }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn-prev {
+    background: transparent;
+    border: 2px solid var(--cream);
+    color: #8a7a5a;
+    padding: 12px 28px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-prev:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Results */
+  #result-screen { display: none; text-align: center; padding: 40px 0; }
+
+  .score-display {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 12vw, 7rem);
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+    text-shadow: 4px 5px 0 rgba(139,26,26,0.12);
+    margin: 16px 0 8px;
+  }
+  .score-label {
+    font-size: 1.1rem;
+    color: #6a5a3a;
+    margin-bottom: 32px;
+  }
+
+  .answers-review {
+    text-align: left;
+    margin-top: 36px;
+  }
+  .answers-review h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--red);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--cream);
+  }
+
+  .review-item {
+    background: #fff9ee;
+    border: 1.5px solid var(--cream);
+    border-radius: 4px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    box-shadow: 2px 3px 0 var(--cream);
+  }
+  .review-item .q-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .review-subq {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--cream);
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+  .review-subq:last-child { border-bottom: none; }
+  .review-subq .label { font-weight: 700; color: #8a7a5a; min-width: 22px; }
+  .review-subq .user-ans { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .correct-tag { color: var(--green); font-weight: 700; font-size: 1.1rem; }
+  .wrong-tag { color: var(--red); font-weight: 700; font-size: 1.1rem; }
+  .correct-ans { color: var(--green); font-size: 0.88rem; font-style: italic; }
+
+  .greeting-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .decoration {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: var(--gold);
+    font-size: 1.4rem;
+    margin: 20px 0;
+    opacity: 0.6;
+  }
+  .decoration::before, .decoration::after {
+    content: '✦';
+  }
+
+  @media (max-width: 520px) {
+    .question-card { padding: 22px 18px; }
+    .card { padding: 28px 22px; }
+    .subq { flex-direction: column; align-items: flex-start; }
+    .subq input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>Математика</span>Процент<br>Практически задачи</h1>
+</header>
+
+<div class="container">
+
+  <!-- NAME SCREEN -->
+  <div id="name-screen">
+    <div class="card">
+      <p>Добре дошъл/дошла! Реши 10 задачи за проценти. Резултатът ще видиш накрая.</p>
+      <label class="field-label" for="player-name">Твоето име</label>
+      <input type="text" id="player-name" placeholder="Въведи името си..." autocomplete="off">
+      <br><br>
+      <button class="btn" onclick="startGame()">Започни →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="question-counter" id="q-counter">Задача 1 от 10</div>
+    <div id="question-area"></div>
+    <div class="nav-buttons">
+      <button class="btn-prev" id="btn-prev" onclick="prevQ()">← Назад</button>
+      <button class="btn" id="btn-next" onclick="nextQ()">Напред →</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="greeting-name" id="result-name"></div>
+    <div class="decoration">───</div>
+    <div class="score-display" id="score-display"></div>
+    <div class="score-label" id="score-label"></div>
+    <div class="answers-review" id="answers-review"></div>
+    <br>
+    <button class="btn gold" onclick="restart()">Играй отново</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: `Родителите на Ася купили апартамент с начална вноска от <strong>18 000 евро</strong>, което е <strong>40%</strong> от стойността. Останалата сума е изплатена на 3 вноски. Първата вноска е <strong>30%</strong> от стойността на апартамента. Втората вноска е <strong>9 000 евро</strong>.`,
+    subqs: [
+      { label: "а)", text: "Каква е пълната стойност на апартамента?", unit: "евро", answer: 45000, tolerance: 0 },
+      { label: "б)", text: "Какъв процент от цената е втората вноска?", unit: "%", answer: 20, tolerance: 0 },
+      { label: "в)", text: "Колко евро е третата вноска?", unit: "евро", answer: 4500, tolerance: 0 },
+      { label: "г)", text: "Какъв процент е третата вноска от стойността?", unit: "%", answer: 10, tolerance: 0 },
+    ]
+  },
+  {
+    text: `Цената на 1 kg банани е <strong>2 лв.</strong> Преди Коледа те поскъпнали с <strong>20%</strong>. След празниците търговецът намалил коледната цена с <strong>20%</strong>.`,
+    subqs: [
+      { label: "а)", text: "Каква е цената по време на коледните празници?", unit: "лв.", answer: 2.40, tolerance: 0.01 },
+      { label: "б)", text: "Каква е цената след празниците?", unit: "лв.", answer: 1.92, tolerance: 0.01 },
+    ]
+  },
+  {
+    text: `Автокъща закупила 2 леки коли. За втората платила <strong>4 700 евро</strong>. Продала първата с <strong>15% надценка</strong>, а втората – с <strong>13% надценка</strong>. Общата печалба е <strong>1 391 евро</strong>.`,
+    subqs: [
+      { label: "а)", text: "На каква цена е купена първата кола?", unit: "евро", answer: 6100, tolerance: 0 },
+      { label: "б)", text: "На каква цена е продадена първата кола?", unit: "евро", answer: 7015, tolerance: 0 },
+      { label: "в)", text: "На каква цена е продадена втората кола?", unit: "евро", answer: 5311, tolerance: 0 },
+      { label: "г)", text: "Каква е печалбата от всяка кола? (печалба от 1-ва | 2-ра)", unit: "евро (1-ва)", answer: 915, tolerance: 0 },
+    ]
+  },
+  {
+    text: `От <strong>200 kg</strong> пресни ябълки след изсушаване се получават <strong>32 kg</strong> сушени ябълки.`,
+    subqs: [
+      { label: "а)", text: "Колко процента от теглото на суровите ябълки са изсушените?", unit: "%", answer: 16, tolerance: 0 },
+      { label: "б)", text: "Колко kg сушени ябълки се получават от 450 kg сурови?", unit: "kg", answer: 72, tolerance: 0 },
+      { label: "в)", text: "Колко kg сурови ябълки са нужни за 180 kg сушени?", unit: "kg", answer: 1125, tolerance: 0 },
+    ]
+  },
+  {
+    text: `От <strong>1200 kg</strong> грозде чрез сушене се получават <strong>300 kg</strong> стафиди.`,
+    subqs: [
+      { label: "а)", text: "Колко процента от теглото на гроздето са стафидите?", unit: "%", answer: 25, tolerance: 0 },
+      { label: "б)", text: "Колко kg стафиди ще се получат от 5 тона грозде?", unit: "kg", answer: 1250, tolerance: 0 },
+      { label: "в)", text: "От колко kg грозде ще се получат 200 kg стафиди?", unit: "kg", answer: 800, tolerance: 0 },
+    ]
+  },
+  {
+    text: `Търговец направил две намаления от по <strong>10%</strong> на стоката. След второто намаление клиент купил яке за <strong>121,50 лв.</strong>`,
+    subqs: [
+      { label: "а)", text: "Колко лева е струвало първоначално якето?", unit: "лв.", answer: 150, tolerance: 0.01 },
+      { label: "б)", text: "Каква е цената след първото намаление?", unit: "лв.", answer: 135, tolerance: 0.01 },
+      { label: "в)", text: "Колко лева е спестил клиентът?", unit: "лв.", answer: 28.50, tolerance: 0.01 },
+    ]
+  },
+  {
+    text: `Служител получил премия. Дал на двамата си сина по <strong>100 лв.</strong> и с <strong>30%</strong> от остатъка купил диван за <strong>345 лв.</strong>`,
+    subqs: [
+      { label: "а)", text: "Каква е получената премия?", unit: "лв.", answer: 1350, tolerance: 0 },
+      { label: "б)", text: "Колко лева са му останали след покупката на дивана?", unit: "лв.", answer: 805, tolerance: 0 },
+    ]
+  },
+  {
+    text: `В клас има <strong>30 ученика</strong>. На изпит <strong>60%</strong> от тях взели отлични оценки, а <strong>25%</strong> от останалите взели много добри оценки.`,
+    subqs: [
+      { label: "а)", text: "Колко ученика взеха отлична оценка?", unit: "ученика", answer: 18, tolerance: 0 },
+      { label: "б)", text: "Колко ученика взеха много добра оценка?", unit: "ученика", answer: 3, tolerance: 0 },
+      { label: "в)", text: "Колко ученика НЕ взеха нито отлична, нито много добра оценка?", unit: "ученика", answer: 9, tolerance: 0 },
+    ]
+  },
+  {
+    text: `Магазин продава обувки на цена <strong>96 лв.</strong> след намаление от <strong>20%</strong>.`,
+    subqs: [
+      { label: "а)", text: "Каква е bila оригиналната цена преди намалението?", unit: "лв.", answer: 120, tolerance: 0.01 },
+      { label: "б)", text: "С колко лева е намалена цената?", unit: "лв.", answer: 24, tolerance: 0.01 },
+    ]
+  },
+  {
+    text: `Фермер засял <strong>4 500 дка</strong> земя. <strong>40%</strong> от нея засял с пшеница, <strong>35%</strong> – с царевица, а останалото – с слънчоглед.`,
+    subqs: [
+      { label: "а)", text: "Колко дка са засети с пшеница?", unit: "дка", answer: 1800, tolerance: 0 },
+      { label: "б)", text: "Колко дка са засети с царевица?", unit: "дка", answer: 1575, tolerance: 0 },
+      { label: "в)", text: "Колко дка са засети със слънчоглед?", unit: "дка", answer: 1125, tolerance: 0 },
+      { label: "г)", text: "Какъв процент от земята е засят със слънчоглед?", unit: "%", answer: 25, tolerance: 0 },
+    ]
+  }
+];
+
+let currentQ = 0;
+let userAnswers = []; // array of arrays
+let playerName = "";
+
+function startGame() {
+  playerName = document.getElementById('player-name').value.trim() || "Ученик";
+  // Init answers
+  userAnswers = questions.map(q => q.subqs.map(() => ""));
+  document.getElementById('name-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  currentQ = 0;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('q-counter').textContent = `Задача ${currentQ+1} от ${questions.length}`;
+  document.getElementById('progress-bar').style.width = ((currentQ / questions.length) * 100) + '%';
+
+  let html = `<div class="question-card">
+    <div class="question-text">${q.text}</div>
+    <div class="subquestions">`;
+
+  q.subqs.forEach((sq, i) => {
+    const val = userAnswers[currentQ][i];
+    html += `<div class="subq">
+      <span class="subq-label">${sq.label}</span>
+      <span class="subq-text">${sq.text}</span>
+      <input type="number" step="any" placeholder="?" value="${val}" 
+        oninput="saveAnswer(${i}, this.value)" id="inp-${i}">
+      <span class="unit">${sq.unit}</span>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  document.getElementById('question-area').innerHTML = html;
+
+  document.getElementById('btn-prev').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').textContent = currentQ === questions.length - 1 ? 'Виж резултата →' : 'Напред →';
+}
+
+function saveAnswer(subIdx, val) {
+  userAnswers[currentQ][subIdx] = val;
+}
+
+// Sync current inputs to userAnswers before navigating
+function syncCurrent() {
+  questions[currentQ].subqs.forEach((_, i) => {
+    const el = document.getElementById('inp-'+i);
+    if (el) userAnswers[currentQ][i] = el.value;
+  });
+}
+
+function nextQ() {
+  syncCurrent();
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  syncCurrent();
+  if (currentQ > 0) {
+    currentQ--;
+    renderQuestion();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  let totalSubs = 0, correct = 0;
+  let reviewHTML = '';
+
+  questions.forEach((q, qi) => {
+    totalSubs += q.subqs.length;
+    reviewHTML += `<div class="review-item">
+      <div class="q-title">Задача ${qi+1}</div>`;
+
+    q.subqs.forEach((sq, si) => {
+      const userVal = parseFloat((userAnswers[qi][si]||'').toString().replace(',','.'));
+      const isCorrect = !isNaN(userVal) && Math.abs(userVal - sq.answer) <= (sq.tolerance || 0.005);
+      if (isCorrect) correct++;
+
+      const tag = isCorrect
+        ? '<span class="correct-tag">✓</span>'
+        : `<span class="wrong-tag">✗</span><span class="correct-ans">→ ${sq.answer} ${sq.unit}</span>`;
+
+      const shown = isNaN(userVal) ? '—' : userVal;
+
+      reviewHTML += `<div class="review-subq">
+        <span class="label">${sq.label}</span>
+        <span>${sq.text}</span>
+        <span class="user-ans"><strong>${shown}</strong> ${sq.unit} ${tag}</span>
+      </div>`;
+    });
+
+    reviewHTML += `</div>`;
+  });
+
+  const pct = Math.round((correct/totalSubs)*100);
+  const msgs = [
+    [90, "Отлично! Браво! 🏆"],
+    [70, "Много добре! Само напред!"],
+    [50, "Добре! Продължавай да се упражняваш."],
+    [0,  "Опитай пак – ще се получи! 💪"]
+  ];
+  const msg = msgs.find(([t]) => pct >= t)[1];
+
+  document.getElementById('result-name').textContent = playerName + ',';
+  document.getElementById('score-display').textContent = `${correct}/${totalSubs}`;
+  document.getElementById('score-label').textContent = `(${pct}%) — ${msg}`;
+  document.getElementById('answers-review').innerHTML =
+    `<h3>Преглед на отговорите</h3>` + reviewHTML;
+
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function restart() {
+  currentQ = 0;
+  userAnswers = [];
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('player-name').value = '';
+  document.getElementById('name-screen').style.display = 'flex';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
